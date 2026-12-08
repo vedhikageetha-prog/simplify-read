@@ -406,13 +406,15 @@ export default function QuizGeneratorPage() {
                 const val = answers[qKey] || '';
                 const isRevealed = Boolean(revealedPractice[qKey]);
                 return (
-                  <fieldset
+                  <div
                     key={q.id}
-                    className="rounded-2xl border border-surface-border p-4 dark:border-slate-700"
+                    role="group"
+                    aria-labelledby={`quiz-q-${q.id}`}
+                    className="min-w-0 rounded-2xl border border-surface-border p-4 dark:border-slate-700"
                   >
-                    <legend className="px-1 text-sm font-bold text-ink-main dark:text-white">
+                    <p id={`quiz-q-${q.id}`} className="break-words text-sm font-bold text-ink-main dark:text-white">
                       {idx + 1}. {q.question}
-                    </legend>
+                    </p>
 
                     {q.options?.length > 0 ? (
                       <div className="mt-3 space-y-2">
@@ -474,7 +476,7 @@ export default function QuizGeneratorPage() {
                         )}
                       </div>
                     )}
-                  </fieldset>
+                  </div>
                 );
               })}
 

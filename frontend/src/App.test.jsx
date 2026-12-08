@@ -10,6 +10,7 @@ import DifficultyEstimatorCard from './components/DifficultyEstimatorCard';
 import { SIDEBAR_ITEMS } from './components/DashboardLayout';
 import { estimateReadabilityLocal } from './lib/readability';
 import { isRtlLanguage } from './lib/download';
+import { isGarbledText } from './lib/pdfParser';
 import { handleLocalApiRequest, resetLocalWorkspaceData } from './lib/localEngine';
 
 describe('SimplifyMe Frontend Core', () => {
@@ -183,5 +184,24 @@ describe('SimplifyMe Frontend Core', () => {
       });
       unmount();
     }
+  });
+
+  it('detects garbled PDF font encoding and keeps quiz questions concise', async () => {
+    expect(
+      isGarbledText('&85(6<1&y,17(5121%2$5\',1+ 7KHS%&VRI+RPHRSDWK\\)URPWKHU\\EHJLQQLQJ')
+    ).toBe(true);
+    expect(
+      isGarbledText('Homeopathy is a holistic system of medicine based on individualized patient assessment.')
+    ).toBe(false);
+
+    await expect(
+      handleLocalApiRequest('/api/generate-quiz', {
+        method: 'POST',
+        body: {
+          text: '&85(6<1&y,17(5121%2$5\',1+ 7KHS%&VRI+RPHRSDWK\\)URPWKHU\\EHJLQQLQJ',
+          question_count: 3,
+        },
+      })
+    ).rejects.toThrow(/unreadable encoded characters/i);
   });
 });

@@ -7,7 +7,7 @@
 
 import { estimateReadabilityLocal } from './readability';
 import { isRtlLanguage } from './download';
-import { parsePdfFileInBrowser } from './pdfParser';
+import { isGarbledText, parsePdfFileInBrowser } from './pdfParser';
 
 const DB_KEY = 'simplifyme_workspace_db_v1';
 const GEMINI_KEY_STORAGE = 'simplifyme_user_gemini_key_v1';
@@ -536,7 +536,27 @@ function loadDb() {
       localStorage.setItem(DB_KEY, JSON.stringify(seed));
       return seed;
     }
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    let dirty = false;
+    if (Array.isArray(parsed.documents)) {
+      for (const doc of parsed.documents) {
+        if (isGarbledText(doc.extracted_text) && doc.status !== 'needs_reupload') {
+          doc.status = 'needs_reupload';
+          doc.processing_notes =
+            'This PDF was uploaded before the PDF.js font-decoding upgrade and contains garbled characters. Please delete and re-upload it so SimplifyMe can extract clean text.';
+          dirty = true;
+        }
+      }
+    }
+    if (Array.isArray(parsed.quizzes)) {
+      const before = parsed.quizzes.length;
+      parsed.quizzes = parsed.quizzes.filter(
+        (q) => !(q.questions_json || []).some((item) => isGarbledText(item.question))
+      );
+      if (parsed.quizzes.length !== before) dirty = true;
+    }
+    if (dirty) saveDb(parsed);
+    return parsed;
   } catch {
     return buildSeedDatabase();
   }
@@ -655,11 +675,34 @@ async function callOptionalGeminiJson(prompt) {
 // NLP Helpers
 // ---------------------------------------------------------------------------
 function splitSentences(text) {
-  return (text || '')
-    .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 3);
+  const cleaned = (text || '')
+    .replace(/\[Page\s+\d+\]/gi, '\n')
+    .replace(/\r\n/g, '\n');
+
+  const rawParts = cleaned
+    .split(/\n+|(?<=[.!?])\s+/)
+    .map((s) => s.replace(/\s+/g, ' ').trim())
+    .filter((s) => s.length > 10 && !isGarbledText(s));
+
+  const bounded = [];
+  for (const part of rawParts) {
+    if (part.length <= 190) {
+      bounded.push(part);
+    } else {
+      // Break overly long lines cleanly at clauses or word boundaries
+      const subParts = part.split(/[;:]\s+|,\s+(?=[A-Za-z]{3,})/).map((x) => x.trim()).filter(Boolean);
+      for (const sp of subParts) {
+        if (sp.length <= 190) {
+          if (sp.length > 12) bounded.push(sp);
+        } else {
+          const slice = sp.slice(0, 185);
+          const lastSpace = slice.lastIndexOf(' ');
+          bounded.push((lastSpace > 80 ? slice.slice(0, lastSpace) : slice).trim() + '...');
+        }
+      }
+    }
+  }
+  return bounded;
 }
 
 function simplifySentenceText(sentence, level) {
@@ -743,6 +786,11 @@ function slicePagesText(pageTexts = [], startPage = null, endPage = null) {
 }
 
 async function generateSimplifiedResult(text, level, options, title) {
+  if (isGarbledText(text)) {
+    throw new Error(
+      'This text or older uploaded PDF contains unreadable encoded characters. Please delete and re-upload the PDF in PDF Simplifier to decode it cleanly.'
+    );
+  }
   const aiRes = await callOptionalGeminiJson(
     `Simplify the following text for reading level "${level}". Return strict JSON with keys: title, simplified_explanation, key_points (string[]), difficult_vocabulary ({term, simple_meaning}[]), examples (string[]), important_concepts (string[]), practical_applications (string[]), step_by_step_breakdown (string[]), uncertainty_notes (string). Options: ${JSON.stringify(options)}.\n\nTEXT:\n${text.slice(0, 18000)}`
   );
@@ -797,6 +845,11 @@ async function generateSimplifiedResult(text, level, options, title) {
 }
 
 async function generateSummaryResult(text, style, level, title) {
+  if (isGarbledText(text)) {
+    throw new Error(
+      'This text or older uploaded PDF contains unreadable encoded characters. Please delete and re-upload the PDF in PDF Simplifier to decode it cleanly.'
+    );
+  }
   const aiRes = await callOptionalGeminiJson(
     `Summarize the following text in style "${style}" at "${level}" reading level. Return JSON with keys: title, summary, key_points (string[]), difficult_paragraphs_explained ({original_excerpt, simple_explanation}[]), takeaways (string[]), uncertainty_notes (string).\n\nTEXT:\n${text.slice(0, 18000)}`
   );
@@ -971,6 +1024,11 @@ async function lookupVocabularyLocal(word, context, targetLanguage) {
 }
 
 async function askDocumentLocal(doc, question, level) {
+  if (isGarbledText(doc.extracted_text)) {
+    throw new Error(
+      'This older uploaded PDF contains unreadable encoded characters. Please delete and re-upload it in PDF Simplifier to decode it cleanly.'
+    );
+  }
   const pages = doc.page_texts_json?.length
     ? doc.page_texts_json
     : [{ page: 1, text: doc.extracted_text || '' }];
@@ -1084,6 +1142,12 @@ async function generateChapterSummaryLocal(doc, chapterTitle, startPage, endPage
 }
 
 async function generateQuizLocal(sourceText, { title, difficulty, customFocus, questionCount, questionTypes }) {
+  if (isGarbledText(sourceText)) {
+    throw new Error(
+      'This text or older uploaded PDF contains unreadable encoded characters. Please delete and re-upload the PDF in PDF Simplifier to decode it cleanly.'
+    );
+  }
+
   const aiRes = await callOptionalGeminiJson(
     `Generate a ${questionCount}-question quiz at "${difficulty}" difficulty (focus: "${customFocus || 'general'}") using only types ${JSON.stringify(questionTypes)}. Return JSON: { title, questions: [{ id, type, question, options, correct_answer, explanation, source_reference }] }.\n\nSOURCE:\n${sourceText.slice(0, 16000)}`
   );
@@ -1091,24 +1155,39 @@ async function generateQuizLocal(sourceText, { title, difficulty, customFocus, q
     return aiRes;
   }
 
-  const sentences = splitSentences(sourceText);
+  const sentences = splitSentences(sourceText).filter((s) => s.length >= 20);
+  if (sentences.length === 0) {
+    throw new Error(
+      'Not enough readable sentences were found to build a quiz. Please paste clear text or re-upload the PDF.'
+    );
+  }
+
   const terms = extractTermDefinitions(sourceText);
+  const allDocWords = Array.from(
+    new Set(
+      (sourceText.match(/\b[A-Za-z]{5,18}\b/g) || []).filter(
+        (w) => !['about', 'their', 'which', 'these', 'those', 'there', 'where', 'other', 'between', 'would', 'could', 'should', 'using', 'through'].includes(w.toLowerCase())
+      )
+    )
+  );
   const questions = [];
   const types = questionTypes?.length ? questionTypes : ['multiple_choice', 'true_false'];
 
   for (let i = 0; i < questionCount; i += 1) {
     const qType = types[i % types.length];
-    const sent = sentences[i % Math.max(1, sentences.length)] || sourceText.slice(0, 150);
-    const wordsInSent = (sent.match(/\b[A-Za-z]{5,}\b/g) || []).filter(
-      (w) => !['about', 'their', 'which', 'these', 'those', 'there', 'where', 'other', 'between'].includes(w.toLowerCase())
+    const sent = sentences[i % sentences.length];
+    const wordsInSent = (sent.match(/\b[A-Za-z]{5,18}\b/g) || []).filter(
+      (w) => !['about', 'their', 'which', 'these', 'those', 'there', 'where', 'other', 'between', 'would', 'could', 'should'].includes(w.toLowerCase())
     );
     const focusWord = wordsInSent.sort((a, b) => b.length - a.length)[0] || terms[0]?.term || 'concept';
 
     if (qType === 'true_false') {
       const makeTrue = i % 2 === 0;
-      const statement = makeTrue
-        ? sent
-        : sent.replace(/\b(is|are|can|helps|uses|converts|allows)\b/i, 'never $1');
+      let statement = sent;
+      if (!makeTrue) {
+        const replaced = sent.replace(/\b(is|are|can|helps|uses|converts|allows|treats|supports)\b/i, 'never $1');
+        statement = replaced !== sent ? replaced : `It is incorrect to say that ${sent.charAt(0).toLowerCase()}${sent.slice(1)}`;
+      }
       questions.push({
         id: i + 1,
         type: 'true_false',
@@ -1140,11 +1219,14 @@ async function generateQuizLocal(sourceText, { title, difficulty, customFocus, q
         source_reference: `Excerpt ${i + 1}`,
       });
     } else {
-      const distractors = ['Friction', 'Random Noise', 'Static Inertia', 'Unrelated Factor', 'Thermal Loss']
+      const docDistractors = allDocWords.filter(
+        (w) => w.toLowerCase() !== focusWord.toLowerCase() && !sent.toLowerCase().includes(w.toLowerCase())
+      );
+      const fallbackDistractors = ['Unrelated Factor', 'Static Inertia', 'Random Variation', 'External Delay'];
+      const distractors = [...docDistractors, ...fallbackDistractors]
         .filter((d) => d.toLowerCase() !== focusWord.toLowerCase())
         .slice(0, 3);
       const opts = [focusWord, ...distractors];
-      // Deterministic rotation so correct answer isn't always first
       const shift = i % opts.length;
       const rotated = [...opts.slice(shift), ...opts.slice(0, shift)];
       const masked = sent.replace(new RegExp(`\\b${focusWord}\\b`, 'i'), '________');
@@ -1169,6 +1251,11 @@ async function generateQuizLocal(sourceText, { title, difficulty, customFocus, q
 }
 
 async function generateFlashcardsLocal(sourceText, cardCount) {
+  if (isGarbledText(sourceText)) {
+    throw new Error(
+      'This text or older uploaded PDF contains unreadable encoded characters. Please delete and re-upload the PDF in PDF Simplifier to decode it cleanly.'
+    );
+  }
   const aiRes = await callOptionalGeminiJson(
     `Create ${cardCount} study flashcards from the text. Return JSON array or { items: [{ front_text, back_text, hint }] }.\n\nTEXT:\n${sourceText.slice(0, 16000)}`
   );

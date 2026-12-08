@@ -14,6 +14,10 @@
     max-width: 100vw;
   }
 
+  fieldset {
+    min-width: 0;
+  }
+
   html.font-small {
     font-size: 14px;
   }
@@ -83,6 +87,7 @@
 
   .card {
     @apply rounded-2xl border border-surface-border bg-white shadow-card dark:border-slate-800 dark:bg-slate-900 min-w-0 break-words;
+    overflow-wrap: anywhere;
   }
 
   .input-field {
