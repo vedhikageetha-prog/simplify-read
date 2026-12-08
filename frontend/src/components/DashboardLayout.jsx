@@ -158,8 +158,8 @@ export default function DashboardLayout() {
       )}
 
       {/* Main Column */}
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-surface-border bg-white/90 px-4 py-3 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
+      <div className="min-w-0 lg:pl-64">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-surface-border bg-white/90 px-4 py-3 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -185,7 +185,7 @@ export default function DashboardLayout() {
           </button>
         </header>
 
-        <main id="main-content" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        <main id="main-content" className="mx-auto w-full min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
           <Outlet />
         </main>
       </div>

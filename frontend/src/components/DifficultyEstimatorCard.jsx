@@ -16,18 +16,18 @@ export default function DifficultyEstimatorCard({ estimate, title = 'Reading Dif
         </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl bg-surface-bg p-2 dark:bg-slate-800">
+      <div className="mt-3 grid grid-cols-1 gap-2 text-center sm:grid-cols-3">
+        <div className="min-w-0 rounded-xl bg-surface-bg p-2 dark:bg-slate-800">
           <p className="text-[11px] text-ink-secondary dark:text-slate-400">Words</p>
           <p className="text-sm font-bold text-ink-main dark:text-white">{estimate.word_count}</p>
         </div>
-        <div className="rounded-xl bg-surface-bg p-2 dark:bg-slate-800">
+        <div className="min-w-0 rounded-xl bg-surface-bg p-2 dark:bg-slate-800">
           <p className="text-[11px] text-ink-secondary dark:text-slate-400">Avg Sentence</p>
           <p className="text-sm font-bold text-ink-main dark:text-white">
             {estimate.average_sentence_length} w
           </p>
         </div>
-        <div className="rounded-xl bg-surface-bg p-2 dark:bg-slate-800">
+        <div className="min-w-0 rounded-xl bg-surface-bg p-2 dark:bg-slate-800">
           <p className="text-[11px] text-ink-secondary dark:text-slate-400">Dense Sentences</p>
           <p className="text-sm font-bold text-ink-main dark:text-white">
             {estimate.complex_sentence_count}

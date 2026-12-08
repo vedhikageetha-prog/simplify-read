@@ -141,7 +141,7 @@ export default function TextToSpeechBar({ text, language = 'English', title = 'L
                     aria-label="Select speech voice"
                     value={selectedVoice}
                     onChange={(e) => setSelectedVoice(e.target.value)}
-                    className="max-w-[160px] rounded-lg border border-surface-border bg-white px-2 py-1 text-xs text-ink-main dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                    className="w-full sm:w-auto sm:max-w-[180px] rounded-lg border border-surface-border bg-white px-2 py-1 text-xs text-ink-main dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
                   >
                     <option value="">Auto ({language})</option>
                     {voices.slice(0, 25).map((v) => (

@@ -29,7 +29,7 @@ export default function OnboardingModal({ open, onClose }) {
       aria-modal="true"
       aria-labelledby="onboarding-title"
     >
-      <div className="card relative w-full max-w-xl p-6 sm:p-8">
+      <div className="card relative max-h-[90vh] w-full max-w-xl overflow-y-auto p-6 sm:p-8">
         <button
           type="button"
           onClick={onClose}

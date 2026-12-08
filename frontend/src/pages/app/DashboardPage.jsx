@@ -237,7 +237,7 @@ export default function DashboardPage() {
           {/* Recent Documents, Saved Explanations, Activity */}
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Recent Documents */}
-            <section className="card p-5">
+            <section className="card min-w-0 p-5">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-base font-bold dark:text-white">
                   <FileText className="h-4 w-4 text-brand-primary" aria-hidden="true" />
@@ -282,7 +282,7 @@ export default function DashboardPage() {
             </section>
 
             {/* Saved / Recent Explanations */}
-            <section className="card p-5">
+            <section className="card min-w-0 p-5">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-base font-bold dark:text-white">
                   <Bookmark className="h-4 w-4 text-brand-primary" aria-hidden="true" />
@@ -334,7 +334,7 @@ export default function DashboardPage() {
             </section>
 
             {/* Recent Activity */}
-            <section className="card p-5">
+            <section className="card min-w-0 p-5">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-base font-bold dark:text-white">
                   <Activity className="h-4 w-4 text-brand-primary" aria-hidden="true" />

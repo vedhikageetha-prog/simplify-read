@@ -318,7 +318,7 @@ export default function FlashcardsPage() {
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     disabled={cardIndex === 0}
@@ -355,7 +355,7 @@ export default function FlashcardsPage() {
                   </button>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => handleMasteryUpdate('learning')}

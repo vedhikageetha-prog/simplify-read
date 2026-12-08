@@ -470,7 +470,7 @@ export default function SettingsPage() {
                 type="text"
                 value={deleteText}
                 onChange={(e) => setDeleteText(e.target.value)}
-                className="input-field w-48"
+                className="input-field w-full sm:w-48"
                 placeholder="DELETE"
               />
               <button

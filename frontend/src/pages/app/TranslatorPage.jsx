@@ -95,7 +95,7 @@ export default function TranslatorPage() {
 
       <form onSubmit={handleTranslate} className="card p-5 space-y-4">
         <div className="grid items-end gap-3 sm:grid-cols-11">
-          <div className="sm:col-span-5">
+          <div className="min-w-0 sm:col-span-5">
             <label htmlFor="src-lang" className="mb-1.5 block text-xs font-semibold">
               Source Language
             </label>
@@ -125,7 +125,7 @@ export default function TranslatorPage() {
             </button>
           </div>
 
-          <div className="sm:col-span-5">
+          <div className="min-w-0 sm:col-span-5">
             <label htmlFor="tgt-lang" className="mb-1.5 block text-xs font-semibold">
               Target Language
             </label>
@@ -162,7 +162,7 @@ export default function TranslatorPage() {
         )}
 
         <div className="grid gap-4 lg:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor="translate-input" className="block text-sm font-semibold">
                 Text to Translate
@@ -190,7 +190,7 @@ export default function TranslatorPage() {
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="mb-1.5 flex items-center justify-between">
               <span className="text-sm font-semibold">
                 Translation {result ? `(${result.target_language})` : ''}

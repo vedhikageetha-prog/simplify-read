@@ -191,7 +191,7 @@ export default function TextSimplifierPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Editor & Controls */}
-        <div className="space-y-5 lg:col-span-7">
+        <div className="min-w-0 space-y-5 lg:col-span-7">
           <div className="card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="simplify-title" className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
@@ -268,7 +268,7 @@ export default function TextSimplifierPage() {
             {/* Explanation Level Selector */}
             <div>
               <p className="mb-2 text-sm font-semibold">Explanation Level</p>
-              <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5" role="radiogroup" aria-label="Explanation level">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-label="Explanation level">
                 {EXPLANATION_LEVELS.map((lvl) => (
                   <button
                     key={lvl.value}
@@ -333,7 +333,7 @@ export default function TextSimplifierPage() {
         </div>
 
         {/* Right: Difficulty Estimator & Quick Status */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="min-w-0 space-y-5 lg:col-span-5">
           {liveDifficulty ? (
             <DifficultyEstimatorCard estimate={liveDifficulty} title="Source Reading Difficulty" />
           ) : (

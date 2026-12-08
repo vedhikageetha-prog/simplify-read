@@ -156,8 +156,8 @@ export default function LandingPage() {
 
       <main id="landing-main">
         {/* Hero Section */}
-        <section className="relative overflow-hidden border-b border-surface-border bg-gradient-to-b from-white via-surface-bg to-surface-bg py-16 sm:py-24 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-          <div className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-brand-primary/15 via-brand-blue/15 to-purple-400/15 blur-3xl" />
+        <section className="relative overflow-hidden border-b border-surface-border bg-gradient-to-b from-white via-surface-bg to-surface-bg py-12 sm:py-24 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[44rem] max-w-full -translate-x-1/2 rounded-full bg-gradient-to-r from-brand-primary/15 via-brand-blue/15 to-purple-400/15 blur-3xl" />
           <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
             <span className="inline-flex items-center gap-2 rounded-full border border-brand-primary/20 bg-brand-light px-4 py-1.5 text-xs font-semibold text-brand-primary dark:bg-brand-primary/20">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -400,7 +400,7 @@ export default function LandingPage() {
                 <ShieldCheck className="h-5 w-5 text-brand-primary" aria-hidden="true" />
                 Included Learning Tools
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-3 text-xs font-semibold">
+              <div className="mt-5 grid grid-cols-1 gap-3 text-xs font-semibold sm:grid-cols-2">
                 {[
                   ['Text Simplifier', '/app/simplify'],
                   ['PDF Simplifier & OCR', '/app/pdf'],

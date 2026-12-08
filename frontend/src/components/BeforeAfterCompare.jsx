@@ -38,7 +38,7 @@ export default function BeforeAfterCompare({ originalText, simplifiedText }) {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-surface-border bg-surface-bg p-1 dark:border-slate-700 dark:bg-slate-800" role="tablist" aria-label="Comparison view mode">
+        <div className="inline-flex max-w-full flex-wrap rounded-xl border border-surface-border bg-surface-bg p-1 dark:border-slate-700 dark:bg-slate-800" role="tablist" aria-label="Comparison view mode">
           <button
             type="button"
             role="tab"
@@ -90,7 +90,7 @@ export default function BeforeAfterCompare({ originalText, simplifiedText }) {
         }`}
       >
         {(viewMode === 'split' || viewMode === 'original') && (
-          <div className="rounded-xl border border-surface-border bg-surface-bg/60 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+          <div className="min-w-0 rounded-xl border border-surface-border bg-surface-bg/60 p-4 dark:border-slate-700 dark:bg-slate-800/50">
             <div className="mb-2 flex items-center justify-between">
               <span className="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                 Original Source
@@ -104,7 +104,7 @@ export default function BeforeAfterCompare({ originalText, simplifiedText }) {
         )}
 
         {(viewMode === 'split' || viewMode === 'simplified') && (
-          <div className="rounded-xl border border-brand-primary/25 bg-brand-light/40 p-4 dark:border-brand-primary/30 dark:bg-brand-primary/10">
+          <div className="min-w-0 rounded-xl border border-brand-primary/25 bg-brand-light/40 p-4 dark:border-brand-primary/30 dark:bg-brand-primary/10">
             <div className="mb-2 flex items-center justify-between">
               <span className="rounded-md bg-brand-primary px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
                 Simplified Version

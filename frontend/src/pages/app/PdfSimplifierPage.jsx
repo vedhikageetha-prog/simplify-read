@@ -227,7 +227,7 @@ export default function PdfSimplifierPage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: User's Private PDF Library */}
-        <div className="card p-4 lg:col-span-4">
+        <div className="card min-w-0 p-4 lg:col-span-4">
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-ink-secondary">
             Your Private PDFs ({documents.length})
           </h2>
@@ -279,7 +279,7 @@ export default function PdfSimplifierPage() {
         </div>
 
         {/* Right: Selected Document Controls */}
-        <div className="space-y-5 lg:col-span-8">
+        <div className="min-w-0 space-y-5 lg:col-span-8">
           {selectedDoc ? (
             <>
               <div className="card p-5 space-y-4">
@@ -341,7 +341,7 @@ export default function PdfSimplifierPage() {
                     <iframe
                       title={`Preview of ${selectedDoc.filename}`}
                       src={selectedDoc.signed_url}
-                      className="h-96 w-full"
+                      className="h-72 w-full sm:h-96"
                     />
                   </div>
                 )}

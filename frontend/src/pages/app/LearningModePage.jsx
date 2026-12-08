@@ -194,7 +194,7 @@ export default function LearningModePage() {
 
           {/* Create Revision Note + Saved Concepts */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <form onSubmit={handleCreateNote} className="card p-5 space-y-4 lg:col-span-5">
+            <form onSubmit={handleCreateNote} className="card min-w-0 space-y-4 p-5 lg:col-span-5">
               <h2 className="flex items-center gap-2 text-base font-bold dark:text-white">
                 <NotebookPen className="h-4 w-4 text-brand-primary" aria-hidden="true" />
                 Save Revision Note / Concept
@@ -244,7 +244,7 @@ export default function LearningModePage() {
               </button>
             </form>
 
-            <section className="card p-5 lg:col-span-7">
+            <section className="card min-w-0 p-5 lg:col-span-7">
               <h2 className="mb-4 text-base font-bold dark:text-white">
                 Saved Concepts &amp; Revision Notes ({notes.length})
               </h2>
