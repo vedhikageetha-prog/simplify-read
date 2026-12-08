@@ -509,6 +509,7 @@ function buildSeedDatabase() {
     ],
     learning_progress: [
       {
+        id: 'prog_today_seed',
         activity_date: todayDateStr(),
         minutes_studied: 12,
         simplifications_count: 1,
@@ -600,6 +601,7 @@ function recordActivity(db, { action_type, tool_name, description, chars = 0, pr
   let todayRow = db.learning_progress.find((r) => r.activity_date === today);
   if (!todayRow) {
     todayRow = {
+      id: makeId('prog'),
       activity_date: today,
       minutes_studied: 0,
       simplifications_count: 0,

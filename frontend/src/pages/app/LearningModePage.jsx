@@ -309,7 +309,7 @@ export default function LearningModePage() {
                   </thead>
                   <tbody>
                     {progress.map((row) => (
-                      <tr key={row.id} className="border-b border-surface-border/60 last:border-0 dark:border-slate-800">
+                      <tr key={row.id || row.activity_date} className="border-b border-surface-border/60 last:border-0 dark:border-slate-800">
                         <td className="py-2 pr-4 font-semibold">{row.activity_date}</td>
                         <td className="py-2 pr-4">{row.minutes_studied} min</td>
                         <td className="py-2 pr-4">{row.simplifications_count}</td>

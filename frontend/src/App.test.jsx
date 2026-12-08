@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { PreferencesProvider } from './contexts/PreferencesContext';
+import { AppRoutes } from './App';
 import LandingPage from './pages/public/LandingPage';
 import BeforeAfterCompare from './components/BeforeAfterCompare';
 import DifficultyEstimatorCard from './components/DifficultyEstimatorCard';
@@ -123,5 +124,64 @@ describe('SimplifyMe Frontend Core', () => {
       },
     });
     expect(graded.score).toBeGreaterThanOrEqual(1);
+
+    const translated = await handleLocalApiRequest('/api/translate', {
+      method: 'POST',
+      body: { text: 'Water is important for plants.', source_language: 'English', target_language: 'Spanish' },
+    });
+    expect(translated.result.translated_text.length).toBeGreaterThan(5);
+
+    const vocab = await handleLocalApiRequest('/api/vocabulary', {
+      method: 'POST',
+      body: { word: 'Osmosis', target_language: 'Spanish', save_word: true },
+    });
+    expect(vocab.result.simple_meaning).toBeTruthy();
+
+    const cards = await handleLocalApiRequest('/api/generate-flashcards', {
+      method: 'POST',
+      body: {
+        text: 'Mitochondria convert nutrients into ATP energy while ribosomes assemble proteins.',
+        deck_name: 'Bio Test',
+        card_count: 3,
+      },
+    });
+    expect(cards.items).toHaveLength(3);
+  });
+
+  it('mounts every protected workspace route seamlessly in local demo mode', async () => {
+    resetLocalWorkspaceData();
+    const routes = [
+      ['/app', /Welcome back/i],
+      ['/app/simplify', /Text Simplifier/i],
+      ['/app/pdf', /PDF Simplifier/i],
+      ['/app/summarize', /Smart Summarizer/i],
+      ['/app/translate', /AI Translator/i],
+      ['/app/ask', /Ask Your Document/i],
+      ['/app/quiz', /AI Quiz Generator/i],
+      ['/app/vocabulary', /Vocabulary Helper/i],
+      ['/app/chapters', /Chapter Summaries/i],
+      ['/app/learn', /Learning Mode/i],
+      ['/app/flashcards', /Flashcards/i],
+      ['/app/bookmarks', /Bookmarks/i],
+      ['/app/history', /History/i],
+      ['/app/settings', /Profile & Settings/i],
+      ['/app/help', /Help & Support/i],
+    ];
+
+    for (const [route, headingRegex] of routes) {
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[route]}>
+          <AuthProvider>
+            <PreferencesProvider>
+              <AppRoutes />
+            </PreferencesProvider>
+          </AuthProvider>
+        </MemoryRouter>
+      );
+      await waitFor(() => {
+        expect(screen.getByRole('heading', { name: headingRegex })).toBeInTheDocument();
+      });
+      unmount();
+    }
   });
 });
